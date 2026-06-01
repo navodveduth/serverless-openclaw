@@ -1,0 +1,20 @@
+# Documentation
+*.md
+!README.md
+
+# AI session export
+ai-session-export.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go binaries
+wake-proxy/wake-proxy
+*.exe
