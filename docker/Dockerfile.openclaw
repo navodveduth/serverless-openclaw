@@ -1,0 +1,22 @@
+# OpenClaw serverless image - slim variant for per-user pods.
+# Based on the upstream Dockerfile but optimized for fast cold-start.
+ARG OPENCLAW_BASE_IMAGE="ghcr.io/openclaw/openclaw:latest"
+
+FROM ${OPENCLAW_BASE_IMAGE}
+
+# Override defaults for serverless mode
+ENV NODE_ENV=production \
+    OPENCLAW_STATE_DIR=/data \
+    NODE_OPTIONS="--max-old-space-size=768"
+
+# Health check on the gateway port
+HEALTHCHECK --interval=3s --timeout=2s --start-period=5s --retries=30 \
+  CMD curl -sf http://localhost:18789/healthz || exit 1
+
+EXPOSE 18789
+
+# Data volume for persistent state
+VOLUME ["/data"]
+
+ENTRYPOINT ["tini", "-s", "--"]
+CMD ["node", "dist/index.js", "gateway", "--allow-unconfigured", "--port", "18789", "--bind", "lan"]
