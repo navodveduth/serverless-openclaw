@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: openclaw-image-warmer
+  namespace: openclaw-serverless
+  labels:
+    app: openclaw-image-warmer
+spec:
+  selector:
+    matchLabels:
+      app: openclaw-image-warmer
+  template:
+    metadata:
+      labels:
+        app: openclaw-image-warmer
+    spec:
+      initContainers:
+        - name: warm-image
+          image: openclaw-serverless/openclaw:latest
+          imagePullPolicy: IfNotPresent
+          command: ["echo", "image cached"]
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.9
+          resources:
+            requests:
+              cpu: 1m
+              memory: 4Mi
+            limits:
+              cpu: 1m
+              memory: 4Mi

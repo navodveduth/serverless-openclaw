@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: openclaw-serverless
+resources:
+  - namespace-rbac.yaml
+  - wake-proxy.yaml
+  - pod-template.yaml
+  - image-warmer.yaml

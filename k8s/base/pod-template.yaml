@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openclaw-pod-template
+  namespace: openclaw-serverless
+  labels:
+    app: openclaw-serverless
+data:
+  pod-template.yaml: |
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      labels:
+        app: openclaw-user
+        openclaw.ai/component: user-pod
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: openclaw
+          ports:
+            - containerPort: 18789
+              name: gateway
+          volumeMounts:
+            - name: user-data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 18789
+            initialDelaySeconds: 2
+            periodSeconds: 3
+            failureThreshold: 15
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 18789
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5"]

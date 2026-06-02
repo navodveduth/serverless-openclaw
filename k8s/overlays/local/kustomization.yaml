@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: wake-proxy
+      spec:
+        replicas: 1
+        template:
+          spec:
+            containers:
+              - name: wake-proxy
+                env:
+                  - name: IDLE_TIMEOUT
+                    value: "120"
+                  - name: PVC_STORAGE_CLASS
+                    value: "standard"
+                  - name: LOG_LEVEL
+                    value: "debug"
+    target:
+      kind: Deployment
+      name: wake-proxy

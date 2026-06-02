@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openclaw-serverless
+  labels:
+    app.kubernetes.io/part-of: openclaw-serverless
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: wake-proxy
+  namespace: openclaw-serverless
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: wake-proxy-pod-manager
+  namespace: openclaw-serverless
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/status"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    verbs: ["get", "list", "create"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: wake-proxy-pod-manager
+  namespace: openclaw-serverless
+subjects:
+  - kind: ServiceAccount
+    name: wake-proxy
+    namespace: openclaw-serverless
+roleRef:
+  kind: Role
+  name: wake-proxy-pod-manager
+  apiGroup: rbac.authorization.k8s.io
